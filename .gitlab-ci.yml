@@ -32,7 +32,7 @@ flatpak-publish@linux-aarch64:
 .pixi-build: &pixi-build
   stage: build
   rules:
-    - if: '$CI_COMMIT_TAG'
+    - if: "$CI_COMMIT_TAG"
       variables:
         PROFILE: "default"
     - variables:
@@ -88,7 +88,10 @@ pixi-build@macos-arm64:
   stage: deploy
   image: ghcr.io/prefix-dev/pixi:latest
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+  id_tokens:
+    PREFIX_DEV_ID_TOKEN:
+      aud: prefix.dev
   script:
     - pixi upload prefix --channel haecker-felix/shortwave *.conda
 
