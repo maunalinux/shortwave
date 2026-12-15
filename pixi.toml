@@ -3,8 +3,8 @@ name = "shortwave"
 authors = ["Felix Häcker haeckerfelix@gnome.org"]
 channels = ["conda-forge"]
 platforms = [
-    { platform = "linux-64", glibc = "2.34" },
-    { platform = "linux-aarch64", glibc = "2.34" },
+    { subdir = "linux-64", glibc = "2.34" },
+    { subdir = "linux-aarch64", glibc = "2.34" },
     "osx-arm64",
     "win-64",
 ]
