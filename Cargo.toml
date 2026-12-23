@@ -14,6 +14,7 @@ base64 = "0.22"
 hickory-resolver = { version = "0.26", features = ["system-config"] }
 cacache = "13.1"
 cast-sender = "0.4"
+encoding_rs = "0.8"
 cruet = "0.15"
 diesel = { version = "2.3", features = ["sqlite", "r2d2"] }
 diesel_migrations = "2.3"

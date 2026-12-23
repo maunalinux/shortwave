@@ -19,6 +19,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use async_channel::Sender;
+use encoding_rs::{SHIFT_JIS, WINDOWS_1252};
 use glib::clone;
 use gstreamer::prelude::*;
 use gstreamer::{Bin, Element, MessageView, PadProbeReturn, PadProbeType, Pipeline, State};
@@ -552,7 +553,7 @@ impl GstreamerBackend {
         match message.view() {
             MessageView::Tag(tag) => {
                 if let Some(t) = tag.tags().get::<gstreamer::tags::Title>() {
-                    let new_title = t.get().to_string();
+                    let new_title = Self::decode_icy_title(t.get());
 
                     // only send message if title really have changed.
                     let mut current_title_locked = current_title.lock().unwrap();
@@ -665,5 +666,32 @@ impl GstreamerBackend {
             }
             _ => (),
         };
+    }
+
+    fn decode_icy_title(title: &str) -> String {
+        let mut bytes = Vec::with_capacity(title.len());
+        for c in title.chars() {
+            match u8::try_from(c as u32) {
+                Ok(byte) => bytes.push(byte),
+                Err(_) => return title.to_string(),
+            }
+        }
+
+        let has_c1_controls = bytes.iter().any(|byte| (0x80..=0x9f).contains(byte));
+
+        if !has_c1_controls && std::str::from_utf8(&bytes).is_ok() {
+            return title.to_string();
+        }
+
+        let (decoded, _, had_errors) = SHIFT_JIS.decode(&bytes);
+        if !had_errors
+            && decoded
+                .chars()
+                .any(|c| matches!(c as u32, 0x3000..=0x30FF | 0x3400..=0x4DBF | 0x4E00..=0x9FFF))
+        {
+            return decoded.into_owned();
+        }
+
+        WINDOWS_1252.decode(&bytes).0.into_owned()
     }
 }

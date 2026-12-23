@@ -45,6 +45,14 @@ use gtk::{gio, glib};
 use crate::app::SwApplication;
 
 fn main() -> glib::ExitCode {
+    // SAFETY: This runs before GTK, GStreamer or any other code that could
+    // spawn threads is initialized.
+    unsafe {
+        if std::env::var_os("GST_ICY_TAG_ENCODING").is_none() {
+            std::env::set_var("GST_ICY_TAG_ENCODING", "ISO-8859-1");
+        }
+    }
+
     // Initialize logger
     pretty_env_logger::init();
 

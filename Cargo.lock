@@ -3678,6 +3678,7 @@ dependencies = [
  "cruet",
  "diesel",
  "diesel_migrations",
+ "encoding_rs",
  "formatx",
  "futures-util",
  "gettext-rs",
